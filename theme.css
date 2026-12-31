@@ -1,0 +1,68 @@
+/* تنسيقات الوضع النهاري وتحسين الواجهة */
+body.light-mode {
+  --bg: #f4f6fb;
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --card: #f0f3f9;
+  --text: #1a202c;
+  --muted: #5a6578;
+  --border: #dce2ec;
+  background: #f4f6fb !important;
+  color: #1a202c !important;
+}
+
+body.light-mode header,
+body.light-mode aside,
+body.light-mode main,
+body.light-mode .chat-container {
+  background-color: #f4f6fb !important;
+  color: #1a202c !important;
+}
+
+body.light-mode .message.assistant .bubble {
+  background: #ffffff !important;
+  color: #1a202c !important;
+  border: 1px solid #dce2ec !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+body.light-mode .message.user .bubble {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
+body.light-mode #chat-form,
+body.light-mode textarea,
+body.light-mode input {
+  background: #ffffff !important;
+  color: #1a202c !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-mode .tool-btn,
+body.light-mode select.tool-btn,
+body.light-mode .suggestion {
+  background: #e2e8f0 !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+body.light-mode .tool-btn.active {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
+/* تحسين شكل الأزرار والصور في كلا الوضعين */
+.tool-btn {
+  border-radius: 10px !important;
+  transition: all 0.2s ease;
+}
+.tool-btn:hover {
+  transform: translateY(-1px);
+}
+.generated-image {
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  max-width: 100%;
+  margin-top: 8px;
+}

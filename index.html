@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d1117">
+  <title>Trex_ai</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --panel: #161b22;
+      --sidebar: #090d12;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2381f6;
+      --accent-hover: #4090ff;
+      --user-msg: #1d2938;
+      --ai-msg: #161b22;
+      --input: #161b22;
+      --shadow: rgba(0,0,0,.25);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --sidebar: #eef2f7;
+      --border: #dce2ea;
+      --text: #17202c;
+      --muted: #687588;
+      --accent: #1769d2;
+      --accent-hover: #0d58b8;
+      --user-msg: #e2efff;
+      --ai-msg: #ffffff;
+      --input: #ffffff;
+      --shadow: rgba(30,50,80,.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, "Segoe UI", sans-serif;
+      transition: background .2s, color .2s;
+    }
+
+    button, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* الشريط الجانبي */
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      padding: 18px;
+      background: var(--sidebar);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 26px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #287cff, #6847d9);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .brand-name {
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .new-chat {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      text-align: right;
+      transition: .2s;
+    }
+
+    .new-chat:hover {
+      background: var(--panel);
+      border-color: var(--accent);
+    }
+
+    .sidebar-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 17px;
+    }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .connection-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2da866;
+    }
+
+    /* المحتوى الرئيسي */
+
+    .main {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .topbar {
+      height: 66px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+
+    .topbar-title {
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .topbar-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .theme-button {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 9px;
+    }
+
+    .theme-button:hover {
+      border-color: var(--accent);
+    }
+
+    /* الرسائل */
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-inner {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .welcome {
+      text-align: center;
+      margin: auto 0;
+      padding: 45px 15px;
+    }
+
+    .welcome-logo {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #287cff, #6847d9);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .welcome h1 {
+      font-size: 28px;
+      margin: 0 0 12px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .message {
+      max-width: 86%;
+      padding: 15px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      line-height: 1.8;
+      font-size: 15px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      box-shadow: 0 3px 12px var(--shadow);
+    }
+
+    .message.user {
+      align-self: flex-start;
+      background: var(--user-msg);
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.ai {
+      align-self: flex-end;
+      background: var(--ai-msg);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message img {
+      display: block;
+      max-width: 100%;
+      max-height: 480px;
+      margin-top: 10px;
+      border-radius: 10px;
+    }
+
+    .message-tools {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .small-action {
+      border: 0;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .small-action:hover {
+      color: var(--accent);
+      background: var(--bg);
+    }
+
+    .typing {
+      align-self: flex-end;
+      color: var(--muted);
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    /* منطقة الكتابة */
+
+    .composer-area {
+      padding: 16px 20px 18px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .composer {
+      max-width: 850px;
+      margin: auto;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--input);
+      box-shadow: 0 5px 22px var(--shadow);
+    }
+
+    .composer textarea {
+      display: block;
+      width: 100%;
+      min-height: 45px;
+      max-height: 150px;
+      resize: none;
+      outline: none;
+      border: 0;
+      color: var(--text);
+      background: transparent;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .composer textarea::placeholder {
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border);
+      padding-top: 11px;
+      margin-top: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tool-button, .persona-select {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      transition: .2s;
+    }
+
+    .tool-button:hover, .persona-select:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tool-button.active {
+      color: #36b978;
+      border-color: #26945d;
+      background: rgba(45,168,102,.10);
+    }
+
+    .tool-button.recording {
+      color: #ed6666;
+      border-color: #ed6666;
+    }
+
+    .persona-select {
+      max-width: 170px;
+      outline: none;
+    }
+
+    .persona-select option {
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .send-button {
+      min-width: 43px;
+      height: 40px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--accent);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .send-button:hover {
+      background: var(--accent-hover);
+    }
+
+    .send-button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .file-status {
+      display: none;
+      padding: 7px 10px;
+      margin-bottom: 9px;
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .file-status.visible {
+      display: block;
+    }
+
+    .disclaimer {
+      text-align: center;
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    @media (max-width: 760px) {
+      .sidebar {
+        display: none;
+      }
+
+      .topbar {
+        height: 58px;
+        padding: 0 13px;
+      }
+
+      .chat-messages {
+        padding: 17px 11px;
+      }
+
+      .message {
+        max-width: 94%;
+        font-size: 14px;
+      }
+
+      .composer-area {
+        padding: 10px;
+      }
+
+      .tool-button, .persona-select {
+        padding: 8px;
+        font-size: 11px;
+      }
+
+      .persona-select {
+        max-width: 145px;
+      }
+
+      .welcome h1 {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-logo">T</div>
+        <div>
+          <div class="brand-name">Trex_ai</div>
+          <div class="brand-subtitle">مساعدك الذكي</div>
+        </div>
+      </div>
+
+      <button class="new-chat" id="newChatBtn">
+        ＋ محادثة جديدة
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="connection">
+        <span class="connection-dot"></span>
+        <span>واجهة Trex_ai جاهزة</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <div class="topbar-title">Trex_ai</div>
+        <div class="topbar-subtitle">محادثتك الذكية</div>
+      </div>
+
+      <button class="theme-button" id="themeBtn">
+        ☀️ الوضع المضيء
+      </button>
+    </header>
+
+    <section class="chat-messages" id="chatMessages">
+      <div class="chat-inner" id="chatInner">
+
+        <div class="welcome" id="welcome">
+          <div class="welcome-logo">T</div>
+          <h1>مرحبًا بك في Trex_ai</h1>
+          <p>
+            أنا مساعدك الذكي. اكتب سؤالك أو ابدأ محادثة جديدة،
+            وسأساعدك في البرمجة والبحث والكتابة وغير ذلك.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="composer-area">
+
+      <div class="composer">
+
+        <div class="file-status" id="fileStatus"></div>
+
+        <textarea
+          id="userInput"
+          rows="1"
+          placeholder="اكتب رسالتك إلى Trex_ai..."
+          aria-label="اكتب رسالتك"
+        ></textarea>
+
+        <div class="toolbar">
+
+          <div class="toolbar-group">
+
+            <button class="tool-button" id="searchBtn" type="button">
+              🌐 البحث
+            </button>
+
+            <button class="tool-button" id="imageBtn" type="button">
+              🎨 توليد صورة
+            </button>
+
+            <button class="tool-button" id="voiceBtn" type="button">
+              🎙️ الميكروفون
+            </button>
+
+            <button class="tool-button" id="fileBtn" type="button">
+              📎 ملف
+            </button>
+
+            <select class="persona-select" id="personaSelect">
+              <option value="default">🧠 عادي وودود</option>
+              <option value="military">⚡ صارم وحازم</option>
+              <option value="coder">💻 مبرمج حاسم</option>
+              <option value="poet">✍️ شاعر وأديب</option>
+            </select>
+
+          </div>
+
+          <div class="toolbar-group">
+            <button class="send-button" id="sendBtn" type="button" title="إرسال">
+              ➤
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        Trex_ai — مساعد ذكاء اصطناعي
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<input
+  type="file"
+  id="fileInput"
+  hidden
+  accept="image/*,.pdf,.txt,.csv,.json,.md,audio/*"
+>
+
+<script>
+"use strict";
+
+/* =====================================
+   عناصر الصفحة
+===================================== */
+
+const chatMessages = document.getElementById("chatMessages");
+const chatInner = document.getElementById("chatInner");
+const welcome = document.getElementById("welcome");
+
+const userInput = document.getElementById("userInput");
+const sendBtn = document.getElementById("sendBtn");
+
+const searchBtn = document.getElementById("searchBtn");
+const imageBtn = document.getElementById("imageBtn");
+const voiceBtn = document.getElementById("voiceBtn");
+const fileBtn = document.getElementById("fileBtn");
+
+const fileInput = document.getElementById("fileInput");
+const fileStatus = document.getElementById("fileStatus");
+
+const personaSelect = document.getElementById("personaSelect");
+const themeBtn = document.getElementById("themeBtn");
+const newChatBtn = document.getElementById("newChatBtn");
+
+/* =====================================
+   حالة التطبيق
+===================================== */
+
+let conversation = [];
+let searchEnabled = false;
+let imageEnabled = false;
+let pendingFile = null;
+let isSending = false;
+let recognition = null;
+
+/* =====================================
+   الوضع الداكن والمضيء
+===================================== */
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+
+  themeBtn.textContent =
+    theme === "dark"
+      ? "☀️ الوضع المضيء"
+      : "🌙 الوضع الداكن";
+
+  document.querySelector('meta[name="theme-color"]')
+    .setAttribute(
+      "content",
+      theme === "dark" ? "#0d1117" : "#f5f7fb"
+    );
+
+  try {
+    localStorage.setItem("trex-theme", theme);
+  } catch (error) {
+    console.warn("تعذر حفظ إعداد المظهر.");
+  }
+}
+
+function toggleTheme() {
+  const current =
+    document.documentElement.dataset.theme || "dark";
+
+  applyTheme(current === "dark" ? "light" : "dark");
+}
+
+try {
+  const savedTheme = localStorage.getItem("trex-theme");
+  applyTheme(savedTheme === "light" ? "light" : "dark");
+} catch (error) {
+  applyTheme("dark");
+}
+
+themeBtn.addEventListener("click", toggleTheme);
+
+/* =====================================
+   عرض الرسائل
+===================================== */
+
+function scrollToBottom() {
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function removeWelcome() {
+  if (welcome && welcome.isConnected) {
+    welcome.remove();
+  }
+}
+
+function addMessage(role, text) {
+  removeWelcome();
+
+  const message = document.createElement("div");
+  message.className = `message ${role}`;
+  message.textContent = text;
+
+  chatInner.appendChild(message);
+  scrollToBottom();
+
+  return message;
+}
+
+function addImageMessage(imageData) {
+  const message = addMessage("ai", "تم توليد الصورة:");
+
+  const image = document.createElement("img");
+  image.src = imageData;
+  image.alt = "الصورة التي تم توليدها";
+  image.loading = "lazy";
+
+  message.appendChild(image);
+  scrollToBottom();
+}
+
+function addSpeechButton(message, text) {
+  const tools = document.createElement("div");
+  tools.className = "message-tools";
+
+  const speakButton = document.createElement("button");
+  speakButton.type = "button";
+  speakButton.className = "small-action";
+  speakButton.textContent = "🔊 استمع للإجابة";
+
+  speakButton.addEventListener("click", () => {
+    speakText(text);
+  });
+
+  tools.appendChild(speakButton);
+  message.appendChild(tools);
+}
+
+function addAssistantMessage(text) {
+  const message = addMessage("ai", text);
+  addSpeechButton(message, text);
+  return message;
+}
+
+function showTyping() {
+  const typing = document.createElement("div");
+  typing.className = "typing";
+  typing.id = "typingIndicator";
+  typing.textContent = "Trex_ai يكتب...";
+  chatInner.appendChild(typing);
+  scrollToBottom();
+}
+
+function hideTyping() {
+  const typing = document.getElementById("typingIndicator");
+  if (typing) typing.remove();
+}
+
+/* =====================================
+   تفعيل البحث
+===================================== */
+
+searchBtn.addEventListener("click", () => {
+  searchEnabled = !searchEnabled;
+
+  searchBtn.classList.toggle("active", searchEnabled);
+  searchBtn.textContent = searchEnabled
+    ? "🌐 البحث: مفعل"
+    : "🌐 البحث";
+});
+
+/* =====================================
+   تفعيل توليد الصور
+===================================== */
+
+imageBtn.addEventListener("click", () => {
+  imageEnabled = !imageEnabled;
+
+  imageBtn.classList.toggle("active", imageEnabled);
+  imageBtn.textContent = imageEnabled
+    ? "🎨 توليد الصور: مفعل"
+    : "🎨 توليد صورة";
+});
+
+/* =====================================
+   قراءة الإجابة صوتيًا
+===================================== */
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("متصفحك لا يدعم القراءة الصوتية.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "ar-JO";
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+/* =====================================
+   إدخال الصوت
+===================================== */
+
+function startVoiceInput() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("التعرف على الصوت غير مدعوم في هذا المتصفح.");
+    return;
+  }
+
+  if (recognition) {
+    try {
+      recognition.stop();
+    } catch (error) {
+      // لا يوجد تسجيل نشط.
+    }
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "ar-JO";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    voiceBtn.classList.add("recording");
+    voiceBtn.textContent = "🎙️ جاري الاستماع...";
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    userInput.value += (userInput.value ? " " : "") + transcript;
+    userInput.focus();
+  };
+
+  recognition.onerror = () => {
+    voiceBtn.classList.remove("recording");
+    voiceBtn.textContent = "🎙️ الميكروفون";
+  };
+
+  recognition.onend = () => {
+    voiceBtn.classList.remove("recording");
+    voiceBtn.textContent = "🎙️ الميكروفون";
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    console.error("تعذر تشغيل الميكروفون:", error);
+  }
+}
+
+voiceBtn.addEventListener("click", startVoiceInput);
+
+/* =====================================
+   رفع الملفات
+===================================== */
+
+fileBtn.addEventListener("click", () => {
+  fileInput.click();
+});
+
+fileInput.addEventListener("change", (event) => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  if (file.size > 15 * 1024 * 1024) {
+    alert("حجم الملف كبير. الحد الأقصى المقترح 15 ميغابايت.");
+    fileInput.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    pendingFile = {
+      name: file.name,
+      data: reader.result
+    };
+
+    fileStatus.textContent = "📎 الملف جاهز للإرسال: " + file.name;
+    fileStatus.classList.add("visible");
+  };
+
+  reader.onerror = () => {
+    alert("تعذر قراءة الملف.");
+  };
+
+  reader.readAsDataURL(file);
+});
+
+function clearPendingFile() {
+  pendingFile = null;
+  fileInput.value = "";
+  fileStatus.textContent = "";
+  fileStatus.classList.remove("visible");
+}
+
+/* =====================================
+   مؤشر الإرسال
+===================================== */
+
+function setSending(value) {
+  isSending = value;
+  sendBtn.disabled = value;
+  sendBtn.textContent = value ? "…" : "➤";
+}
+
+/* =====================================
+   إرسال الرسائل إلى Gemini
+===================================== */
+
+async function sendMessage() {
+  if (isSending) return;
+
+  const text = userInput.value.trim();
+
+  if (!text && !pendingFile) return;
+
+  const messageText = text || "حلل الملف المرفق.";
+
+  addMessage(
+    "user",
+    pendingFile
+      ? messageText + "\n📎 " + pendingFile.name
+      : messageText
+  );
+
+  userInput.value = "";
+  userInput.style.height = "auto";
+
+  const fileToSend = pendingFile;
+  clearPendingFile();
+
+  conversation.push({
+    role: "user",
+    content: messageText
+  });
+
+  setSending(true);
+  showTyping();
+
+  try {
+    if (imageEnabled) {
+      await generateImage(messageText);
+      return;
+    }
+
+    const body = {
+      messages: conversation.slice(-30),
+      webSearch: searchEnabled,
+      persona: personaSelect.value
+    };
+
+    if (fileToSend) {
+      body.fileData = fileToSend.data;
+      body.fileName = fileToSend.name;
+    }
+
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "حدث خطأ أثناء الاتصال بالخادم."
+      );
+    }
+
+    if (!data.answer) {
+      throw new Error("لم يصل رد من الذكاء الاصطناعي.");
+    }
+
+    conversation.push({
+      role: "assistant",
+      content: data.answer
+    });
+
+    hideTyping();
+    addAssistantMessage(data.answer);
+
+  } catch (error) {
+    hideTyping();
+
+    const errorText =
+      "تعذر إكمال الطلب: " + error.message;
+
+    conversation.push({
+      role: "assistant",
+      content: errorText
+    });
+
+    addAssistantMessage(errorText);
+
+  } finally {
+    setSending(false);
+    userInput.focus();
+  }
+}
+
+/* =====================================
+   توليد الصور
+===================================== */
+
+async function generateImage(prompt) {
+  try {
+    const response = await fetch("/api/images", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "تعذر توليد الصورة."
+      );
+    }
+
+    if (!data.image) {
+      throw new Error("لم تصل الصورة من الخادم.");
+    }
+
+    hideTyping();
+
+    addImageMessage(data.image);
+
+    conversation.push({
+      role: "assistant",
+      content: "تم توليد صورة بناءً على الوصف."
+    });
+
+  } catch (error) {
+    hideTyping();
+    addAssistantMessage(
+      "تعذر توليد الصورة: " + error.message
+    );
+  } finally {
+    imageEnabled = false;
+    imageBtn.classList.remove("active");
+    imageBtn.textContent = "🎨 توليد صورة";
+  }
+}
+
+/* =====================================
+   زر الإرسال ولوحة المفاتيح
+===================================== */
+
+sendBtn.addEventListener("click", sendMessage);
+
+userInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+userInput.addEventListener("input", () => {
+  userInput.style.height = "auto";
+  userInput.style.height =
+    Math.min(userInput.scrollHeight, 150) + "px";
+});
+
+/* =====================================
+   محادثة جديدة
+===================================== */
+
+function newChat() {
+  conversation = [];
+  clearPendingFile();
+
+  hideTyping();
+
+  chatInner.innerHTML = "";
+
+  const welcomeBox = document.createElement("div");
+  welcomeBox.className = "welcome";
+  welcomeBox.id = "welcome";
+
+  const logo = document.createElement("div");
+  logo.className = "welcome-logo";
+  logo.textContent = "T";
+
+  const title = document.createElement("h1");
+  title.textContent = "مرحبًا بك في Trex_ai";
+
+  const description = document.createElement("p");
+  description.textContent =
+    "أنا مساعدك الذكي. اكتب سؤالك أو ابدأ محادثة جديدة، وسأساعدك.";
+
+  welcomeBox.append(logo, title, description);
+  chatInner.appendChild(welcomeBox);
+
+  userInput.value = "";
+  userInput.focus();
+}
+
+newChatBtn.addEventListener("click", newChat);
+
+/* =====================================
+   البداية
+===================================== */
+
+console.log("Trex_ai interface is ready.");
+
+</script>
+
+</body>
+</html>
