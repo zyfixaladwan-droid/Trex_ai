@@ -12,7 +12,7 @@ dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const MODEL = "gemini-3.5-flash-lite";
+const MODEL = "gemini-2.5-flash";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MEMORY_FILE = path.join(__dirname, "memory.json");
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
@@ -28,7 +28,9 @@ async function loadMemory() {
   const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   if (url && token) {
     try {
-      const res = await fetch(`${url}/get/trex_ai_memory`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(url + "/get/trex_ai_memory", {
+        headers: { Authorization: "Bearer " + token }
+      });
       if (res.ok) {
         const data = await res.json();
         if (data?.result) {
@@ -56,14 +58,16 @@ async function saveMemoryFact(fact) {
     facts.push(clean);
     if (facts.length > 50) facts.shift();
     const updated = { facts };
-    try { fs.writeFileSync(MEMORY_FILE, JSON.stringify(updated, null, 2), "utf8"); } catch {}
+    try {
+      fs.writeFileSync(MEMORY_FILE, JSON.stringify(updated, null, 2), "utf8");
+    } catch {}
     const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
     const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
     if (url && token) {
       try {
         await fetch(url, {
           method: "POST",
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
           body: JSON.stringify(["SET", "trex_ai_memory", JSON.stringify(updated)])
         });
       } catch {}
@@ -74,7 +78,7 @@ async function saveMemoryFact(fact) {
 async function extractAndStoreMemory(userText) {
   if (!ai || !userText || userText.length < 4) return;
   try {
-    const prompt = `استخرج أي معلومة شخصية دائمة عن المستخدم في جملة قصيرة بالعربية، أو اكتب NONE فقط:\n"${userText}"`;
+    const prompt = 'استخرج أي معلومة شخصية دائمة عن المستخدم في جملة قصيرة بالعربية، أو اكتب NONE فقط:\n"' + userText + '"';
     const res = await ai.models.generateContent({ model: MODEL, contents: prompt });
     const fact = res.text?.trim();
     if (fact && !fact.includes("NONE")) await saveMemoryFact(fact);
@@ -94,7 +98,7 @@ async function searchWeb(query) {
   const serperKey = process.env.SERPER_API_KEY?.trim();
   if (serperKey) {
     try {
-      const res = await fetch(["https:", "", ["google", "serper", "dev"].join("."), "search"].join("/"), {
+      const res = await fetch("https://serper.dev", {
         method: "POST",
         headers: { "X-API-KEY": serperKey, "Content-Type": "application/json" },
         body: JSON.stringify({ q, gl: "jo", hl: "ar", num: 5 })
@@ -102,18 +106,20 @@ async function searchWeb(query) {
       if (res.ok) {
         const data = await res.json();
         const items = Array.isArray(data.organic) ? data.organic.slice(0, 5) : [];
-        if (items.length) return {
-          engine: "Google (Serper)",
-          context: items.map((x, i) => `[${i + 1}] ${x.title}: ${x.snippet}`).join("\n"),
-          sources: items.map((x) => `• ${x.title}: ${x.link}`).join("\n")
-        };
+        if (items.length) {
+          return {
+            engine: "Google (Serper)",
+            context: items.map((x, i) => "[" + (i + 1) + "] " + x.title + ": " + x.snippet).join("\n"),
+            sources: items.map((x) => "• " + x.title + ": " + x.link).join("\n")
+          };
+        }
       }
     } catch {}
   }
   const tavilyKey = process.env.TAVILY_API_KEY?.trim();
   if (tavilyKey) {
     try {
-      const res = await fetch(["https:", "", ["api", "tavily", "com"].join("."), "search"].join("/"), {
+      const res = await fetch("https://tavily.com", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ api_key: tavilyKey, query: q, max_results: 5 })
@@ -121,11 +127,13 @@ async function searchWeb(query) {
       if (res.ok) {
         const data = await res.json();
         const items = Array.isArray(data.results) ? data.results.slice(0, 5) : [];
-        if (items.length) return {
-          engine: "Tavily Search",
-          context: items.map((x, i) => `[${i + 1}] ${x.title}: ${x.content}`).join("\n"),
-          sources: items.map((x) => `• ${x.title}: ${x.url}`).join("\n")
-        };
+        if (items.length) {
+          return {
+            engine: "Tavily Search",
+            context: items.map((x, i) => "[" + (i + 1) + "] " + x.title + ": " + x.content).join("\n"),
+            sources: items.map((x) => "• " + x.title + ": " + x.url).join("\n")
+          };
+        }
       }
     } catch {}
   }
@@ -151,7 +159,7 @@ app.post("/api/chat", async (req, res) => {
 
     const mem = await loadMemory();
     const facts = Array.isArray(mem?.facts) ? mem.facts : [];
-    const memoryContext = facts.length ? `\n\nذاكرتك السحابية عن المستخدم:\n- ${facts.join("\n- ")}` : "";
+    const memoryContext = facts.length ? "\n\nذاكرتك السحابية عن المستخدم:\n- " + facts.join("\n- ") : "";
     const systemPrompt = (PERSONAS[personaKey] || PERSONAS.default) + memoryContext;
 
     const searchRes = webSearch && lastMsg && !fileDataUrl ? await searchWeb(lastMsg) : null;
@@ -161,7 +169,7 @@ app.post("/api/chat", async (req, res) => {
       let text = String(m.content || "").slice(0, 12000);
       const isLastUser = idx === arr.length - 1 && m.role === "user";
       if (isLastUser && searchRes) {
-        text = `تاريخ اليوم: ${today} (عمّان، الأردن)\nالسؤال: ${text}\n\nنتائج البحث:\n${searchRes.context}`;
+        text = "تاريخ اليوم: " + today + " (عمّان، الأردن)\nالسؤال: " + text + "\n\nنتائج البحث:\n" + searchRes.context;
       }
       const parts = [{ text: text || "حلل هذا الملف بالتفصيل." }];
 
@@ -174,7 +182,7 @@ app.post("/api/chat", async (req, res) => {
           parts.push({ inlineData: { mimeType, data: base64Data } });
         } else {
           const decodedText = Buffer.from(base64Data, "base64").toString("utf8").slice(0, 30000);
-          parts[0].text = `${parts[0].text}\n\nمحتوى الملف المرفق (${fileName}):\n\`\`\`\n${decodedText}\n\`\`\``;
+          parts[0].text = parts[0].text + "\n\nمحتوى الملف المرفق (" + fileName + "):\n---\n" + decodedText + "\n---";
         }
       }
       return { role: m.role === "assistant" ? "model" : "user", parts };
@@ -188,15 +196,19 @@ app.post("/api/chat", async (req, res) => {
           config: { systemInstruction: systemPrompt, ...(!searchRes && webSearch && !fileDataUrl ? { tools: [{ googleSearch: {} }] } : {}) }
         });
         if (r.text) {
-          const answer = searchRes ? `${r.text}\n\n📚 المصادر (${searchRes.engine}):\n${searchRes.sources}` : r.text;
+          const answer = searchRes ? r.text + "\n\n📚 المصادر (" + searchRes.engine + "):\n" + searchRes.sources : r.text;
           return res.json({ answer, webSearch });
         }
       } catch (e) {
-        if (!searchRes && webSearch) { webSearch = false; continue; }
+        if (!searchRes && webSearch) {
+          webSearch = false;
+          continue;
+        }
         if (i === 3) throw e;
         await sleep(1500);
       }
     }
+    return res.status(502).json({ error: "لم يتم استلام رد من النموذج." });
   } catch (err) {
     console.error("Chat error:", err);
     res.status(500).json({ error: "تعذّر تحليل الملف أو الاتصال." });
@@ -219,10 +231,9 @@ app.post("/api/images", async (req, res) => {
       } catch {}
     }
 
-    const cfHost = ["api", "cloudflare", "com"].join(".");
     const models = ["@cf/black-forest-labs/flux-1-schnell", "@cf/stabilityai/stable-diffusion-xl-base-1.0"];
     for (const m of models) {
-      const url = ["https:", "", cfHost, "client", "v4", "accounts", accountId, "ai", "run", m].join("/");
+      const url = "https://cloudflare.com" + accountId + "/ai/run/" + m;
       const r = await fetch(url, {
         method: "POST",
         headers: { Authorization: "Bearer " + apiToken, "Content-Type": "application/json" },
@@ -249,4 +260,10 @@ app.post("/api/images", async (req, res) => {
 app.post("/api/speech", (_req, res) => res.status(400).json({ error: "استخدم صوت المتصفح." }));
 app.post("/api/transcribe", upload.single("audio"), (_req, res) => res.status(400).json({ error: "استخدم ميكروفون المتصفح." }));
 
-app.listen(PORT, () => console.log("Trex_ai يعمل بالكامل على http://localhost:" + PORT));
+app.get("/", (_req, res) => {
+  res.send("Trex_ai يعمل بكامل طاقته");
+});
+
+app.listen(PORT, () => {
+  console.log("Trex_ai server is running on http://localhost:" + PORT);
+});
